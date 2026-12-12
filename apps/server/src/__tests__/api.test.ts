@@ -32,7 +32,10 @@ describe('GET /api/event-types', () => {
     const response = await app.request(`/api/event-types?limit=${limit}`)
 
     expect(response.status).toBe(400)
-    const body = (await response.json()) as { error: string; issues: { slot: string; issues: { path: string }[] }[] }
+    const body = (await response.json()) as {
+      error: string
+      issues: { slot: string; issues: { path: string }[] }[]
+    }
     expect(body.error).toBe('Validation failed')
     expect(body.issues[0]?.slot).toBe('query')
     expect(body.issues[0]?.issues[0]?.path).toBe('limit')

@@ -28,41 +28,52 @@ async function takeFreePort(): Promise<number> {
 }
 
 describe('application start', () => {
-  it('starts and answers a request', async () => {
-    const port = await takeFreePort()
-    const url = `http://127.0.0.1:${port}/api/event-types`
+  it(
+    'starts and answers a request',
+    async () => {
+      const port = await takeFreePort()
+      const url = `http://127.0.0.1:${port}/api/event-types`
 
-    const app = spawn(process.execPath, ['--import', 'tsx', 'src/main.ts'], {
-      cwd: serverDir,
-      env: { ...process.env, PORT: String(port) },
-      stdio: ['ignore', 'pipe', 'pipe'],
-    })
+      const app = spawn(process.execPath, ['--import', 'tsx', 'src/main.ts'], {
+        cwd: serverDir,
+        env: { ...process.env, PORT: String(port) },
+        stdio: ['ignore', 'pipe', 'pipe'],
+      })
 
-    // The output is kept to be shown if the application fails to start.
-    let output = ''
-    app.stdout.setEncoding('utf8').on('data', (chunk: string) => (output += chunk))
-    app.stderr.setEncoding('utf8').on('data', (chunk: string) => (output += chunk))
-    const exited = new Promise<number | null>((resolve) => app.once('exit', (code) => resolve(code)))
+      // The output is kept to be shown if the application fails to start.
+      let output = ''
+      app.stdout.setEncoding('utf8').on('data', (chunk: string) => (output += chunk))
+      app.stderr.setEncoding('utf8').on('data', (chunk: string) => (output += chunk))
+      const exited = new Promise<number | null>((resolve) =>
+        app.once('exit', (code) => resolve(code)),
+      )
 
-    try {
-      // Until the server listens, the connection is refused.
-      let response: Response | undefined
-      for (const deadline = Date.now() + startupTimeout; ; await delay(100)) {
-        // A process ends either with an exit code or, when killed by a signal, with
-        // no code and a signal name instead.
-        if (app.exitCode !== null || app.signalCode !== null) {
-          throw new Error(`The application has terminated (${app.exitCode ?? app.signalCode}):\n${output}`)
+      try {
+        // Until the server listens, the connection is refused.
+        let response: Response | undefined
+        for (const deadline = Date.now() + startupTimeout; ; await delay(100)) {
+          // A process ends either with an exit code or, when killed by a signal, with
+          // no code and a signal name instead.
+          if (app.exitCode !== null || app.signalCode !== null) {
+            throw new Error(
+              `The application has terminated (${app.exitCode ?? app.signalCode}):\n${output}`,
+            )
+          }
+          response = await fetch(url).catch(() => undefined)
+          if (response) break
+          if (Date.now() > deadline)
+            throw new Error(
+              `The application has not answered within ${startupTimeout} ms:\n${output}`,
+            )
         }
-        response = await fetch(url).catch(() => undefined)
-        if (response) break
-        if (Date.now() > deadline) throw new Error(`The application has not answered within ${startupTimeout} ms:\n${output}`)
-      }
 
-      expect(response.status).toBe(200)
-      expect(response.headers.get('content-type')).toContain('application/json')
-    } finally {
-      app.kill()
-      await exited
-    }
-  }, startupTimeout + 5_000)
+        expect(response.status).toBe(200)
+        expect(response.headers.get('content-type')).toContain('application/json')
+      } finally {
+        app.kill()
+        await exited
+      }
+    },
+    startupTimeout + 5_000,
+  )
 })

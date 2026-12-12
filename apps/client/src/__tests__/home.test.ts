@@ -26,7 +26,10 @@ describe('HomePage', () => {
     })
 
     expect(wrapper.get('h1').text()).toBe('Календарь звонков')
-    expect(wrapper.findAll('a').map((link) => link.attributes('href'))).toEqual(['/book', '/events'])
+    expect(wrapper.findAll('a').map((link) => link.attributes('href'))).toEqual([
+      '/book',
+      '/events',
+    ])
   })
 })
 

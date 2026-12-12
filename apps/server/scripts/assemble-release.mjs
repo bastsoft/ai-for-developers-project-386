@@ -24,7 +24,8 @@ async function isFile(path) {
 
 const missing = []
 if (!(await isFile(`${dist}/main.js`))) missing.push(`${dist}/main.js (run the server build first)`)
-if (!(await isFile(`${clientBuild}/index.html`))) missing.push(`${clientBuild}/index.html (run the client build first)`)
+if (!(await isFile(`${clientBuild}/index.html`)))
+  missing.push(`${clientBuild}/index.html (run the client build first)`)
 
 if (missing.length > 0) {
   for (const path of missing) console.error(`assemble-release: missing ${path}`)

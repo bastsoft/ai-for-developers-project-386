@@ -21,7 +21,9 @@ const before = readFileSync(file, 'utf8')
 
 if (!before.includes(from)) {
   if (before.includes(to)) {
-    console.log(`fix-define-handler-import: ${file} already imports defineHandler from 'hono/handler'`)
+    console.log(
+      `fix-define-handler-import: ${file} already imports defineHandler from 'hono/handler'`,
+    )
   } else {
     // No `defineHandler` import at all: the document has no operations.
     console.log(`fix-define-handler-import: nothing to rewrite in ${file}`)

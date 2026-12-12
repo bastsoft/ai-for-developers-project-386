@@ -35,6 +35,8 @@ mise exec -- pnpm dev            # сервер (:3000) и клиент (:5173) 
 mise exec -- pnpm generate       # OpenAPI + код сервера и клиента
 mise exec -- pnpm typecheck      # типы всего проекта
 mise exec -- pnpm test           # тесты сервера и клиента
+mise exec -- pnpm lint           # ESLint, Stylelint и форматирование (Prettier)
+mise exec -- pnpm lint:fix       # то же самое с автоматическими правками
 mise exec -- pnpm build:release  # сборка → apps/server/dist
 mise exec -- pnpm start          # запуск собранного приложения
 ```
@@ -103,13 +105,53 @@ mise exec -- pnpm --filter @calendar/client test
 печатает вывод процесса. Изменение сообщения `Server is listening` на тест не
 влияет: он ждёт ответа на запрос, а не строку в логе.
 
+## Линтеры
+
+Линтеры стоят в корне репозитория и проверяют весь проект сразу.
+
+| Инструмент | Что проверяет | Настройки |
+| --- | --- | --- |
+| ESLint | JavaScript, TypeScript и Vue | `eslint.config.js` |
+| Stylelint | CSS и блоки `<style>` компонентов | `stylelint.config.mjs` |
+| Prettier | форматирование кода, JSON, CSS и HTML | `.prettierrc.json` |
+
+`pnpm lint` ничего не меняет: он запускает все три проверки по очереди и
+останавливается на первой, которая нашла ошибку. Предупреждения ESLint и
+неотформатированные файлы тоже считаются ошибкой, поэтому `pnpm lint` либо
+полностью зелёный, либо не пройден. То, что исправляется автоматически, чинит
+`pnpm lint:fix`. Только форматирование — `pnpm format`.
+
+ESLint собран из рекомендуемых наборов `@eslint/js`, `typescript-eslint` и
+`eslint-plugin-vue`. Правила, которые спорят с Prettier, отключены, поэтому
+форматирование проверяет только Prettier. Необъявленные имена ESLint в
+TypeScript-коде не ищет — за это отвечает `pnpm typecheck`.
+
+Сгенерированный код линтеры пропускают: руками его не исправить, а следующая
+`pnpm generate` сотрёт правки. Список сгенерированного продублирован в
+`eslint.config.js` и `.prettierignore`. Когда появляется новый генератор, его
+вывод нужно внести в оба файла.
+
+Prettier не трогает Markdown и YAML (`.prettierignore`): `README.md` — это
+условие задания, а `.github/workflows/hexlet-check.yml` редактировать нельзя.
+
+Ширина строки — 100 (`printWidth`), как в коде, написанном до подключения
+Prettier. Остальное — настройки по умолчанию, кроме кавычек и точек с запятой.
+
+Под Tailwind CSS и shadcn-vue в конфигах сделаны исключения, каждое подписано
+комментарием. Директивы Tailwind (`@apply`, `@theme`) для Stylelint — неизвестные
+at-правила, их список перечислен в конфиге. Цвета в `index.css` приходят из
+реестра shadcn-vue в виде `oklch(0.985 0 0)`, а стандартный набор Stylelint
+требует `oklch(98.5% 0deg 0)`, поэтому правила нотации отключены. Компоненты
+shadcn-vue называются одним словом (`Button`, `Card`), поэтому для папки
+`apps/client/src/components/ui/` в ESLint отключено правило о составных именах.
+
 ## Как изменить API
 
 1. Поправить `contract/main.tsp`.
 2. `mise exec -- pnpm generate`.
 3. Заполнить новые обработчики в `apps/server/src/handlers/`, использовать новые
    функции в `apps/client/src/client/`.
-4. `mise exec -- pnpm typecheck && mise exec -- pnpm test`.
+4. Проверить всё: `mise exec -- pnpm typecheck`, затем `pnpm lint` и `pnpm test`.
 
 ## Известные особенности
 

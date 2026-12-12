@@ -12,9 +12,7 @@ const route = useRoute()
     <p class="text-muted-foreground">
       Тип события: <code>{{ route.params.eventTypeId }}</code>
     </p>
-    <p class="text-muted-foreground">
-      Календарь на ближайшие 14 дней появится здесь.
-    </p>
+    <p class="text-muted-foreground">Календарь на ближайшие 14 дней появится здесь.</p>
     <Button variant="ghost" as-child>
       <RouterLink to="/book">Назад</RouterLink>
     </Button>

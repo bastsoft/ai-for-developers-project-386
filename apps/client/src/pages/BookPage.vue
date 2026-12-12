@@ -3,13 +3,7 @@ import { useQuery } from '@tanstack/vue-query'
 import { Clock } from '@lucide/vue'
 
 import { Button } from '@/components/ui/button'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { listEventTypesOptions } from '@/client'
 
 // Options, query key and types come from the SDK generated from the OpenAPI
