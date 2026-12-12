@@ -1,0 +1,60 @@
+openapi: 3.0.0
+info:
+  title: Call Calendar
+  version: 0.0.0
+tags: []
+paths:
+  /api/event-types:
+    get:
+      operationId: listEventTypes
+      description: Lists the event types the owner offers.
+      parameters:
+        - $ref: '#/components/parameters/ListEventTypesParams'
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/EventType'
+components:
+  parameters:
+    ListEventTypesParams:
+      name: limit
+      in: query
+      required: false
+      description: Maximum number of event types to return. Defaults to all of them.
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+      explode: false
+  schemas:
+    EventType:
+      type: object
+      required:
+        - id
+        - title
+        - description
+        - durationMinutes
+      properties:
+        id:
+          type: string
+          description: Stable identifier of the event type.
+        title:
+          type: string
+          description: Human-readable name shown to the guest, for example "Intro call".
+        description:
+          type: string
+          description: What the meeting is about.
+        durationMinutes:
+          type: integer
+          minimum: 5
+          maximum: 240
+          description: How long a booked slot lasts.
+      description: A kind of meeting the owner offers, for example a 30 minute intro call.
+servers:
+  - url: http://localhost:3000
+    variables: {}

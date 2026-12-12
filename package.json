@@ -1,0 +1,19 @@
+{
+  "name": "ai-for-developers-project-386",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.29.0",
+  "engines": {
+    "node": "^22.18.0 || >=24.12.0"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @calendar/server --filter @calendar/client --parallel dev",
+    "generate": "pnpm --filter @calendar/contract generate && pnpm --filter @calendar/server --filter @calendar/client --parallel generate",
+    "build": "pnpm --filter @calendar/client build && pnpm --filter @calendar/server build",
+    "build:release": "pnpm generate && pnpm build && pnpm --filter @calendar/server build:release",
+    "start": "pnpm --filter @calendar/server start",
+    "test": "pnpm --filter @calendar/server --filter @calendar/client --parallel test",
+    "typecheck": "pnpm generate && pnpm -r typecheck"
+  }
+}

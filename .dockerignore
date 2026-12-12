@@ -1,0 +1,23 @@
+# Version control
+.git
+.gitignore
+
+# Dependencies (installed inside the image)
+node_modules
+**/node_modules
+
+# Build output (built inside the image)
+dist
+**/dist
+contract/openapi
+
+# Logs, caches, editor files
+*.log
+*.tsbuildinfo
+.vscode
+.idea
+.DS_Store
+
+# Not needed to build the image
+README.md
+.github

@@ -1,0 +1,8 @@
+emit:
+  - "@typespec/openapi3"
+options:
+  "@typespec/openapi3":
+    # The emitter writes to `<output-dir>/@typespec/openapi3/<output-file>`,
+    # so this resolves to `contract/openapi/openapi.yaml`.
+    output-file: "../../openapi.yaml"
+    new-line: lf

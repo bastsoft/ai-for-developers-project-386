@@ -1,0 +1,126 @@
+# Разработка
+
+Стек и настройки проекта. Постановка задачи — в [README.md](README.md).
+
+## Что здесь
+
+```
+TypeSpec → OpenAPI → ┌─ takibi-hono        → Hono 5 (сервер)
+                     └─ @hey-api/openapi-ts → SDK + Vue Query (клиент)
+```
+
+Единственный источник правды — контракт `contract/main.tsp`. Из него компилируется
+`contract/openapi/openapi.yaml`, а из этого документа генерируется и сервер, и
+клиент. Поэтому сервер и клиент не могут разойтись: оба видят один и тот же документ.
+
+| Пакет | Где | Что делает |
+| --- | --- | --- |
+| `@calendar/contract` | `contract/` | TypeSpec-контракт, `tsp compile` → OpenAPI |
+| `@calendar/server` | `apps/server/` | Hono 5, данные в памяти процесса |
+| `@calendar/client` | `apps/client/` | Vue 3, Vite, shadcn-vue, Vue Router, Vue Query |
+
+## Требования
+
+- Node 24 и pnpm 12 — версии заданы в `mise.toml`.
+- В этом проекте `mise` не активирован в shell, поэтому команды запускаются через
+  `mise exec -- …`.
+
+## Команды
+
+Из корня репозитория:
+
+```sh
+mise exec -- pnpm install        # зависимости
+mise exec -- pnpm dev            # сервер (:3000) и клиент (:5173) вместе
+mise exec -- pnpm generate       # OpenAPI + код сервера и клиента
+mise exec -- pnpm typecheck      # типы всего проекта
+mise exec -- pnpm test           # тесты сервера и клиента
+mise exec -- pnpm build:release  # сборка → apps/server/dist
+mise exec -- pnpm start          # запуск собранного приложения
+```
+
+В разработке клиент обслуживает Vite на `http://localhost:5173`, а запросы к `/api`
+он проксирует на сервер. Приложение открывается на `http://localhost:5173`.
+
+## Что генерируется, а что пишется руками
+
+**Генерируется, не редактируется** (пересоздаётся при `pnpm generate`):
+
+- `contract/openapi/openapi.yaml`
+- `apps/server/src/routes.ts`, `apps/server/src/components/`, `apps/server/src/index.ts`
+- `apps/client/src/client/generated/`
+
+**Пишется руками:**
+
+- `contract/main.tsp` — контракт. Любое изменение API начинается здесь.
+- `apps/server/src/handlers/` — логика обработчиков. `takibi-hono` при
+  перегенерации сохраняет написанный код и добавленные импорты.
+- `apps/server/src/store.ts`, `apps/server/src/main.ts`
+- всё остальное в `apps/client/src/`, кроме `client/generated/`.
+
+Сгенерированный код коммитится, чтобы проект собирался без этапа генерации
+и изменения контракта были видны в diff.
+
+## Как изменить API
+
+1. Поправить `contract/main.tsp`.
+2. `mise exec -- pnpm generate`.
+3. Заполнить новые обработчики в `apps/server/src/handlers/`, использовать новые
+   функции в `apps/client/src/client/`.
+4. `mise exec -- pnpm typecheck && mise exec -- pnpm test`.
+
+## Известные особенности
+
+### `takibi-hono` и импорт `defineHandler`
+
+`takibi-hono` 0.11.2 генерирует `import { defineHandler } from 'hono/factory'`,
+но в Hono 5.0.0 `defineHandler` экспортируется из `hono/handler`. Сгенерированный
+код из-за этого не запускается, при этом TypeScript замечает проблему
+(`TS2305`). Скрипт `generate` сервера после генерации исправляет импорт —
+`apps/server/scripts/fix-define-handler-import.mjs`. Если `pnpm typecheck`
+упал с `TS2305`, значит импорт снова неверный.
+
+Скрипт нужно удалить, когда `takibi-hono` начнёт импортировать из `hono/handler`.
+
+### `defineHandler` — экспериментальный API Hono 5
+
+Запрос и ответ проверяются схемами Valibot, сгенерированными из контракта.
+Невалидный запрос даёт `400`, невалидный ответ обработчика — `500` с телом
+`{"error":"Response validation failed"}`.
+
+### Адрес API на клиенте
+
+Сгенерированный клиент по умолчанию ходит на адрес из контракта
+(`http://localhost:3000`). `apps/client/src/client/index.ts` заменяет его на
+относительный путь, чтобы запросы шли на тот же origin. Другой адрес задаётся
+через `VITE_API_URL`.
+
+### Шрифт
+
+`apps/client/src/assets/index.css` — шаблон shadcn-vue. Он загружает шрифт Geist
+с `fonts.googleapis.com`. Для работы без внешних запросов эту строку нужно
+убрать.
+
+## Docker
+
+```sh
+docker build -t call-calendar .
+docker run --rm -p 3000:3000 call-calendar
+```
+
+Образ многоэтапный: итоговый слой содержит только Node 24 и `main.js` с
+собранным клиентом рядом, без `node_modules`. Порт задаётся через `PORT`
+(по умолчанию `3000`).
+
+> Сборка образа не была запущена: демон Docker на машине, где настраивался
+> проект, был выключен. Проверено по частям: базовый образ `node:24-slim`,
+> установка pnpm нужной версии через corepack, `pnpm install --frozen-lockfile`
+> по одним манифестам, а также запуск `apps/server/dist` голым `node` без
+> `node_modules`. Первую настоящую сборку стоит проверить командами выше.
+
+## Сборка сервера
+
+Сервер собирается в один файл `vite build` (`ssr.noExternal: true`), поэтому
+ему не нужны `node_modules` в рантайме. Запуск сгенерированного кода напрямую
+через `node` невозможен: `takibi-hono` генерирует импорты без расширений,
+которые Node не разрешает. В разработке используется `tsx`.
