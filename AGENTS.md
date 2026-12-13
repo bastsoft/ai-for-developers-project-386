@@ -73,3 +73,21 @@ mise daemons stop           # остановить оба dev-сервера
 - Сообщение коммита: `feat: stepN - что сделано` или `fix: stepN - что сделано`,
   описание на русском.
 - Не коммитьте сами: оставьте изменения в рабочем дереве, коммитит пользователь.
+
+## Agent skills
+
+### Issue tracker
+
+Задачи и спецификации — в GitHub Issues этого репозитория, через `gh` (навыки
+`to-tickets`, `to-spec`, `triage`, `wayfinder`). См. `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Пять стандартных меток: `needs-triage`, `needs-info`, `ready-for-agent`,
+`ready-for-human`, `wontfix`; имя каждой совпадает с ролью.
+См. `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: `GLOSSARY.md` в корне и ADR в `docs/adr/`, создаёт их лениво навык
+`domain-modeling`. См. `docs/agents/domain.md`.

@@ -10,3 +10,6 @@ contract/openapi
 *.md
 *.yaml
 *.yml
+
+# Agent skills are vendored by the skills CLI and overwritten on update.
+.agents
