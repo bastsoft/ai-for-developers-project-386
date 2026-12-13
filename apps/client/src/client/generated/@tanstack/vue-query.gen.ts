@@ -3,8 +3,8 @@
 import { type DefaultError, queryOptions } from '@tanstack/vue-query';
 
 import { client } from '../client.gen';
-import { listEventTypes, type Options } from '../sdk.gen';
-import type { ListEventTypesData, ListEventTypesResponse } from '../types.gen';
+import { listMeetingTypes, type Options } from '../sdk.gen';
+import type { ListMeetingTypesData, ListMeetingTypesResponse } from '../types.gen';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -39,14 +39,14 @@ const createQueryKey = <TOptions extends Options>(id: string, options?: TOptions
     return [params];
 };
 
-export const listEventTypesQueryKey = (options?: Options<ListEventTypesData>) => createQueryKey('listEventTypes', options);
+export const listMeetingTypesQueryKey = (options?: Options<ListMeetingTypesData>) => createQueryKey('listMeetingTypes', options);
 
 /**
- * Lists the event types the owner offers.
+ * Lists the meeting types the owner offers.
  */
-export const listEventTypesOptions = (options?: Options<ListEventTypesData>) => queryOptions<ListEventTypesResponse, DefaultError, ListEventTypesResponse, ReturnType<typeof listEventTypesQueryKey>>({
+export const listMeetingTypesOptions = (options?: Options<ListMeetingTypesData>) => queryOptions<ListMeetingTypesResponse, DefaultError, ListMeetingTypesResponse, ReturnType<typeof listMeetingTypesQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
-        const { data } = await listEventTypes({
+        const { data } = await listMeetingTypes({
             ...options,
             ...queryKey[0],
             signal,
@@ -54,5 +54,5 @@ export const listEventTypesOptions = (options?: Options<ListEventTypesData>) => 
         });
         return data;
     },
-    queryKey: listEventTypesQueryKey(options)
+    queryKey: listMeetingTypesQueryKey(options)
 });

@@ -44,7 +44,7 @@ describe('serving the SPA', () => {
 
   // Regression: the fallback used to swallow unknown API paths, answering with
   // the HTML of the app and status 200 instead of a 404.
-  it.each(['/api', '/api/nope', '/api/event-types/nope'])('keeps %s a 404', async (path) => {
+  it.each(['/api', '/api/nope', '/api/meeting-types/nope'])('keeps %s a 404', async (path) => {
     const response = await app.request(path)
 
     expect(response.status).toBe(404)
@@ -53,7 +53,7 @@ describe('serving the SPA', () => {
   })
 
   it('still serves the API', async () => {
-    const response = await app.request('/api/event-types')
+    const response = await app.request('/api/meeting-types')
 
     expect(response.status).toBe(200)
   })

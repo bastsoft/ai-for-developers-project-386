@@ -5,15 +5,15 @@ export type ClientOptions = {
 };
 
 /**
- * A kind of meeting the owner offers, for example a 30 minute intro call.
+ * A kind of meeting the owner offers, for example a 30 minute introduction.
  */
-export type EventType = {
+export type MeetingType = {
     /**
-     * Stable identifier of the event type.
+     * Stable identifier of the meeting type.
      */
     id: string;
     /**
-     * Human-readable name shown to the guest, for example "Intro call".
+     * Human-readable name shown to the guest, for example "Intro meeting".
      */
     title: string;
     /**
@@ -27,27 +27,27 @@ export type EventType = {
 };
 
 /**
- * Maximum number of event types to return. Defaults to all of them.
+ * Maximum number of meeting types to return. Defaults to all of them.
  */
-export type ListEventTypesParams = number;
+export type ListMeetingTypesParams = number;
 
-export type ListEventTypesData = {
+export type ListMeetingTypesData = {
     body?: never;
     path?: never;
     query?: {
         /**
-         * Maximum number of event types to return. Defaults to all of them.
+         * Maximum number of meeting types to return. Defaults to all of them.
          */
         limit?: number;
     };
-    url: '/api/event-types';
+    url: '/api/meeting-types';
 };
 
-export type ListEventTypesResponses = {
+export type ListMeetingTypesResponses = {
     /**
      * The request has succeeded.
      */
-    200: Array<EventType>;
+    200: Array<MeetingType>;
 };
 
-export type ListEventTypesResponse = ListEventTypesResponses[keyof ListEventTypesResponses];
+export type ListMeetingTypesResponse = ListMeetingTypesResponses[keyof ListMeetingTypesResponses];

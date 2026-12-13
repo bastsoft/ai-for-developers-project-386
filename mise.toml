@@ -48,7 +48,7 @@ run = "mise daemons logs --follow"
 [daemons.server]
 run = "exec pnpm --filter @calendar/server dev"
 port = 3000
-ready_http = { url = "http://localhost:3000/api/event-types", timeout = "30s" }
+ready_http = { url = "http://localhost:3000/api/meeting-types", timeout = "30s" }
 
 [daemons.client]
 run = "exec pnpm --filter @calendar/client dev"

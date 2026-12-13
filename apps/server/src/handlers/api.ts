@@ -1,8 +1,8 @@
 import { Hono } from 'hono'
-import { getApiEventTypesHandler } from '../routes'
-import { listEventTypes } from '../store'
+import { getApiMeetingTypesHandler } from '../routes'
+import { listMeetingTypes } from '../store'
 
 export const apiHandler = new Hono().get(
-  '/api/event-types',
-  getApiEventTypesHandler(async (c, { query }) => listEventTypes(query.limit)),
+  '/api/meeting-types',
+  getApiMeetingTypesHandler(async (c, { query }) => listMeetingTypes(query.limit)),
 )

@@ -1,11 +1,11 @@
 import * as v from 'valibot'
 
-export const EventTypeSchema = v.pipe(
+export const MeetingTypeSchema = v.pipe(
   v.object({
-    id: v.pipe(v.string(), v.description('Stable identifier of the event type.')),
+    id: v.pipe(v.string(), v.description('Stable identifier of the meeting type.')),
     title: v.pipe(
       v.string(),
-      v.description('Human-readable name shown to the guest, for example "Intro call".'),
+      v.description('Human-readable name shown to the guest, for example "Intro meeting".'),
     ),
     description: v.pipe(v.string(), v.description('What the meeting is about.')),
     durationMinutes: v.pipe(
@@ -13,12 +13,12 @@ export const EventTypeSchema = v.pipe(
       v.description('How long a booked slot lasts.'),
     ),
   }),
-  v.description('A kind of meeting the owner offers, for example a 30 minute intro call.'),
+  v.description('A kind of meeting the owner offers, for example a 30 minute introduction.'),
 )
 
-export type EventType = v.InferOutput<typeof EventTypeSchema>
+export type MeetingType = v.InferOutput<typeof MeetingTypeSchema>
 
-export const ListEventTypesParamsParamsSchema = v.pipe(
+export const ListMeetingTypesParamsParamsSchema = v.pipe(
   v.string(),
   v.regex(/^-?(?:0|[1-9]\d*)$/),
   v.metadata({ type: 'integer', minimum: 1, maximum: 100 }),

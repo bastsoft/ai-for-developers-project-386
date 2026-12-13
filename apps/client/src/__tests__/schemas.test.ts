@@ -1,16 +1,16 @@
 import { describe, expect, it } from 'vitest'
 import * as v from 'valibot'
 
-import { vEventType, vListEventTypesQuery } from '@/client/generated/valibot.gen'
+import { vListMeetingTypesQuery, vMeetingType } from '@/client/generated/valibot.gen'
 
 // The schemas are generated from the OpenAPI document, so they carry the very
 // limits the server validates with: `@minValue` / `@maxValue` of the contract.
 describe('generated Valibot schemas', () => {
-  it('accepts an event type that conforms to the contract', () => {
-    const result = v.safeParse(vEventType, {
+  it('accepts a meeting type that conforms to the contract', () => {
+    const result = v.safeParse(vMeetingType, {
       id: 'meeting-30',
       title: 'Встреча на 30 минут',
-      description: 'Созвон на 30 минут',
+      description: 'Встреча на 30 минут',
       durationMinutes: 30,
     })
 
@@ -22,10 +22,10 @@ describe('generated Valibot schemas', () => {
     { durationMinutes: 300, what: 'above the maximum' },
     { durationMinutes: 22.5, what: 'not an integer' },
   ])('rejects a duration $what', (fields) => {
-    const result = v.safeParse(vEventType, {
+    const result = v.safeParse(vMeetingType, {
       id: 'meeting-30',
       title: 'Встреча на 30 минут',
-      description: 'Созвон на 30 минут',
+      description: 'Встреча на 30 минут',
       ...fields,
     })
 
@@ -33,7 +33,7 @@ describe('generated Valibot schemas', () => {
   })
 
   it('rejects a missing required field', () => {
-    const result = v.safeParse(vEventType, { id: 'meeting-30', title: 'x', description: 'y' })
+    const result = v.safeParse(vMeetingType, { id: 'meeting-30', title: 'x', description: 'y' })
 
     expect(result.success).toBe(false)
   })
@@ -44,6 +44,6 @@ describe('generated Valibot schemas', () => {
     { limit: 0, success: false },
     { limit: 500, success: false },
   ])('validates limit=$limit as $success', ({ limit, success }) => {
-    expect(v.safeParse(vListEventTypesQuery, { limit }).success).toBe(success)
+    expect(v.safeParse(vListMeetingTypesQuery, { limit }).success).toBe(success)
   })
 })
