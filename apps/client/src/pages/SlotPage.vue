@@ -10,7 +10,7 @@ const route = useRoute()
   <main class="mx-auto flex min-h-screen max-w-xl flex-col gap-6 p-6">
     <h1 class="text-2xl font-semibold tracking-tight">Выберите время</h1>
     <p class="text-muted-foreground">
-      Тип события: <code>{{ route.params.eventTypeId }}</code>
+      Тип встречи: <code>{{ route.params.meetingTypeId }}</code>
     </p>
     <p class="text-muted-foreground">Календарь на ближайшие 14 дней появится здесь.</p>
     <Button variant="ghost" as-child>

@@ -1,8 +1,8 @@
 import { defineHandler } from 'hono/handler'
 import * as v from 'valibot'
-import { EventTypeSchema } from './components'
+import { MeetingTypeSchema } from './components'
 
-export const getApiEventTypesHandler = defineHandler({
+export const getApiMeetingTypesHandler = defineHandler({
   query: v.partial(
     v.object({
       limit: v.pipe(
@@ -17,5 +17,5 @@ export const getApiEventTypesHandler = defineHandler({
       ),
     }),
   ),
-  response: v.array(EventTypeSchema),
+  response: v.array(MeetingTypeSchema),
 })

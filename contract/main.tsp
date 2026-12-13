@@ -8,12 +8,12 @@ using OpenAPI;
 @server("http://localhost:3000")
 namespace Calendar;
 
-/** A kind of meeting the owner offers, for example a 30 minute intro call. */
-model EventType {
-  /** Stable identifier of the event type. */
+/** A kind of meeting the owner offers, for example a 30 minute introduction. */
+model MeetingType {
+  /** Stable identifier of the meeting type. */
   id: string;
 
-  /** Human-readable name shown to the guest, for example "Intro call". */
+  /** Human-readable name shown to the guest, for example "Intro meeting". */
   title: string;
 
   /** What the meeting is about. */
@@ -25,21 +25,21 @@ model EventType {
   durationMinutes: integer;
 }
 
-/** Query parameters of `GET /api/event-types`. */
-model ListEventTypesParams {
-  /** Maximum number of event types to return. Defaults to all of them. */
+/** Query parameters of `GET /api/meeting-types`. */
+model ListMeetingTypesParams {
+  /** Maximum number of meeting types to return. Defaults to all of them. */
   @query
   @minValue(1)
   @maxValue(100)
   limit?: integer;
 }
 
-@route("/api/event-types")
-interface EventTypes {
+@route("/api/meeting-types")
+interface MeetingTypes {
   /**
-   * Lists the event types the owner offers.
+   * Lists the meeting types the owner offers.
    */
   @get
-  @operationId("listEventTypes")
-  list(...ListEventTypesParams): EventType[];
+  @operationId("listMeetingTypes")
+  list(...ListMeetingTypesParams): MeetingType[];
 }

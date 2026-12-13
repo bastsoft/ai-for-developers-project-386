@@ -4,12 +4,12 @@ info:
   version: 0.0.0
 tags: []
 paths:
-  /api/event-types:
+  /api/meeting-types:
     get:
-      operationId: listEventTypes
-      description: Lists the event types the owner offers.
+      operationId: listMeetingTypes
+      description: Lists the meeting types the owner offers.
       parameters:
-        - $ref: '#/components/parameters/ListEventTypesParams'
+        - $ref: '#/components/parameters/ListMeetingTypesParams'
       responses:
         '200':
           description: The request has succeeded.
@@ -18,21 +18,21 @@ paths:
               schema:
                 type: array
                 items:
-                  $ref: '#/components/schemas/EventType'
+                  $ref: '#/components/schemas/MeetingType'
 components:
   parameters:
-    ListEventTypesParams:
+    ListMeetingTypesParams:
       name: limit
       in: query
       required: false
-      description: Maximum number of event types to return. Defaults to all of them.
+      description: Maximum number of meeting types to return. Defaults to all of them.
       schema:
         type: integer
         minimum: 1
         maximum: 100
       explode: false
   schemas:
-    EventType:
+    MeetingType:
       type: object
       required:
         - id
@@ -42,10 +42,10 @@ components:
       properties:
         id:
           type: string
-          description: Stable identifier of the event type.
+          description: Stable identifier of the meeting type.
         title:
           type: string
-          description: Human-readable name shown to the guest, for example "Intro call".
+          description: Human-readable name shown to the guest, for example "Intro meeting".
         description:
           type: string
           description: What the meeting is about.
@@ -54,7 +54,7 @@ components:
           minimum: 5
           maximum: 240
           description: How long a booked slot lasts.
-      description: A kind of meeting the owner offers, for example a 30 minute intro call.
+      description: A kind of meeting the owner offers, for example a 30 minute introduction.
 servers:
   - url: http://localhost:3000
     variables: {}

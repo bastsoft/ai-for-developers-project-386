@@ -3,9 +3,9 @@
 import * as v from 'valibot';
 
 /**
- * A kind of meeting the owner offers, for example a 30 minute intro call.
+ * A kind of meeting the owner offers, for example a 30 minute introduction.
  */
-export const vEventType = v.object({
+export const vMeetingType = v.object({
     id: v.string(),
     title: v.string(),
     description: v.string(),
@@ -13,15 +13,15 @@ export const vEventType = v.object({
 });
 
 /**
- * Maximum number of event types to return. Defaults to all of them.
+ * Maximum number of meeting types to return. Defaults to all of them.
  */
-export const vListEventTypesParams = v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(100));
+export const vListMeetingTypesParams = v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(100));
 
-export const vListEventTypesQuery = v.object({
+export const vListMeetingTypesQuery = v.object({
     limit: v.optional(v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(100)))
 });
 
 /**
  * The request has succeeded.
  */
-export const vListEventTypesResponse = v.array(vEventType);
+export const vListMeetingTypesResponse = v.array(vMeetingType);

@@ -32,7 +32,7 @@ describe('application start', () => {
     'starts and answers a request',
     async () => {
       const port = await takeFreePort()
-      const url = `http://127.0.0.1:${port}/api/event-types`
+      const url = `http://127.0.0.1:${port}/api/meeting-types`
 
       const app = spawn(process.execPath, ['--import', 'tsx', 'src/main.ts'], {
         cwd: serverDir,

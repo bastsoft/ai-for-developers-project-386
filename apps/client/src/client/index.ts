@@ -12,4 +12,7 @@ client.setConfig({
 
 export { client } from './generated/client.gen'
 export * from './generated/index'
-export { listEventTypesOptions, listEventTypesQueryKey } from './generated/@tanstack/vue-query.gen'
+export {
+  listMeetingTypesOptions,
+  listMeetingTypesQueryKey,
+} from './generated/@tanstack/vue-query.gen'

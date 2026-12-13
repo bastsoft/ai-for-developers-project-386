@@ -5,7 +5,7 @@ import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
 import { createMemoryHistory, createRouter } from 'vue-router'
 
 import HomePage from '@/pages/HomePage.vue'
-import { listEventTypesOptions, listEventTypesQueryKey } from '@/client'
+import { listMeetingTypesOptions, listMeetingTypesQueryKey } from '@/client'
 
 const router = createRouter({
   history: createMemoryHistory(),
@@ -17,7 +17,7 @@ const router = createRouter({
 })
 
 describe('HomePage', () => {
-  it('renders the title and the navigation links', async () => {
+  it('renders screen 0 of the README', async () => {
     router.push('/')
     await router.isReady()
 
@@ -25,19 +25,32 @@ describe('HomePage', () => {
       global: { plugins: [router, VueQueryPlugin] },
     })
 
-    expect(wrapper.get('h1').text()).toBe('Календарь звонков')
-    expect(wrapper.findAll('a').map((link) => link.attributes('href'))).toEqual([
-      '/book',
-      '/events',
+    expect(wrapper.get('h1').text()).toBe('Calendar')
+
+    // The invitation column: the badge above the title and the text under it.
+    const [badge, invitation] = wrapper.findAll('main > div > div:first-child > p')
+    expect(badge?.text()).toBe('Быстрая запись на встречу')
+    expect(badge?.classes()).toContain('uppercase')
+    expect(invitation?.text()).toBe(
+      'Забронируйте встречу за минуту: выберите тип встречи и удобное время.',
+    )
+
+    // The features are the only list on the page; the navigation lives in the
+    // shared header, so the invitation button is the only link here.
+    expect(wrapper.get('h2').text()).toBe('Возможности')
+    expect(wrapper.findAll('li').map((item) => item.text())).toEqual([
+      'Выбор типа встречи и удобного времени.',
+      'Быстрое бронирование с подтверждением и доп. заметками.',
     ])
+    expect(wrapper.findAll('a').map((link) => link.attributes('href'))).toEqual(['/book'])
   })
 })
 
 describe('generated query options', () => {
   it('keys the query by the request parameters', () => {
-    const [key] = listEventTypesQueryKey({ query: { limit: 1 } })
+    const [key] = listMeetingTypesQueryKey({ query: { limit: 1 } })
 
-    expect(key).toMatchObject({ _id: 'listEventTypes', query: { limit: 1 } })
+    expect(key).toMatchObject({ _id: 'listMeetingTypes', query: { limit: 1 } })
   })
 
   it('requests the path of the contract', async () => {
@@ -57,7 +70,7 @@ describe('generated query options', () => {
       // built from them takes precedence over the arguments of `queryFn`. A
       // relative URL is resolved against the page's origin in a browser; Node's
       // fetch has no origin, so the test provides one, as the browser would.
-      const options = listEventTypesOptions({ baseUrl: 'http://localhost' })
+      const options = listMeetingTypesOptions({ baseUrl: 'http://localhost' })
       // `queryOptions` types `queryFn` as a function or a token; it is a
       // function for this query, and the check narrows the type for TypeScript.
       if (typeof options.queryFn !== 'function') throw new Error('queryFn is not a function')
@@ -70,7 +83,7 @@ describe('generated query options', () => {
       })
 
       expect(requests).toHaveLength(1)
-      expect(new URL(requests[0] ?? '', 'http://x').pathname).toBe('/api/event-types')
+      expect(new URL(requests[0] ?? '', 'http://x').pathname).toBe('/api/meeting-types')
     } finally {
       vi.unstubAllGlobals()
     }
@@ -82,7 +95,7 @@ describe('client configuration', () => {
   // (`http://localhost:3000`). Importing `@/client` overrides it, otherwise the
   // browser would call the developer's own machine.
   it('does not keep the base URL of the contract', () => {
-    const { baseUrl } = listEventTypesOptions().queryKey[0]
+    const { baseUrl } = listMeetingTypesOptions().queryKey[0]
 
     expect(baseUrl).not.toContain('localhost:3000')
   })
