@@ -1,0 +1,16 @@
+{
+  "files": [],
+  // `paths` lives here as well as in tsconfig.app.json because the shadcn-vue
+  // CLI resolves the `@/…` aliases through this file and does not follow
+  // `references`.
+  "compilerOptions": {
+    "paths": {
+      "@/*": ["./src/*"]
+    }
+  },
+  "references": [
+    { "path": "./tsconfig.node.json" },
+    { "path": "./tsconfig.app.json" },
+    { "path": "./tsconfig.vitest.json" }
+  ]
+}

@@ -1,0 +1,18 @@
+packages:
+  - apps/*
+  - contract
+
+# pnpm does not run dependency lifecycle scripts unless allowed here.
+#
+# vue-demi (dependency of @tanstack/vue-query) ships its Vue 3 variant by default;
+#   its postinstall only switches the lib to Vue 2.
+# esbuild (dependency of tsx/vite) gets its native binary from a platform-specific
+#   optionalDependency; the postinstall is only a fallback download.
+allowBuilds:
+  esbuild: false
+  vue-demi: false
+
+# Packages published less than a day ago are not installed (pnpm's default
+# `minimumReleaseAge` of 1440 minutes), which leaves time for a compromised
+# release to be pulled. Do not add `minimumReleaseAgeExclude` entries without a
+# reason: pnpm writes them on its own when a version in package.json is fresher.

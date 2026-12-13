@@ -1,0 +1,28 @@
+{
+  "name": "@calendar/server",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "generate": "takibi-hono && node scripts/fix-define-handler-import.mjs",
+    "dev": "tsx watch src/main.ts",
+    "build": "pnpm generate && vite build",
+    "build:release": "node scripts/assemble-release.mjs",
+    "start": "node dist/main.js",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.1.11",
+    "hono": "^5.0.1",
+    "valibot": "^1.6.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "takibi-hono": "^0.11.2",
+    "tsx": "^4.23.15",
+    "typescript": "~6.0.3",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  }
+}
