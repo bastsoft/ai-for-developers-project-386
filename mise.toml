@@ -1,3 +1,59 @@
 [tools]
 node = "24"
 pnpm = "12"
+
+# The dev servers run as daemons ([daemons] below), and daemon support is
+# experimental in mise.
+[settings]
+experimental = true
+
+# Everything that has to pass, as one command. CI and the git hook run it, and
+# so can you: `mise run check`.
+#
+# The steps go one after another on purpose. `depends` would run them in
+# parallel, but typecheck regenerates the code that lint and test then read.
+[tasks.check]
+description = "Typecheck, lint and test: the command CI and the git hook run"
+run = [{ task = "typecheck" }, { task = "lint" }, { task = "test" }]
+
+[tasks.typecheck]
+description = "Regenerate the code from the contract and check the types"
+run = "pnpm typecheck"
+
+[tasks.lint]
+description = "ESLint, Stylelint and Prettier, without changing any file"
+run = "pnpm lint"
+
+[tasks.test]
+description = "Tests of the server and the client"
+run = "pnpm test"
+
+# Starts the dev servers in the background and follows their output. Ctrl-C
+# here only stops the output: the servers keep running until
+# `mise daemons stop` does it. Logs of one daemon: `mise daemons logs server`.
+[tasks.dev]
+description = "Start the dev servers in the background and follow their output"
+daemons = true
+run = "mise daemons logs --follow"
+
+# Each daemon runs the `dev` script of its package and is ready when its page
+# answers over HTTP.
+#
+# The check is made by `localhost` rather than by `ready_port`: that one
+# connects to 127.0.0.1 only, and Vite listens on ::1.
+#
+# `port` makes the start fail at once with the name of the occupying process
+# when the port is taken. The daemons start independently of each other, so
+# when one fails the other may be left running: `mise daemons ls` shows which.
+[daemons.server]
+run = "exec pnpm --filter @calendar/server dev"
+port = 3000
+ready_http = { url = "http://localhost:3000/api/event-types", timeout = "30s" }
+
+[daemons.client]
+run = "exec pnpm --filter @calendar/client dev"
+port = 5173
+ready_http = { url = "http://localhost:5173/", timeout = "30s" }
+
+[daemon_groups]
+default = ["server", "client"]
